@@ -1,0 +1,83 @@
+<!-- FILE: drinks.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SELFIE RESTAURANT — Drinks</title>
+<style>
+  :root {
+    --accent:#ff6b6b;
+    --muted:#6b7280;
+  }
+  * {
+    box-sizing:border-box;
+    font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  }
+
+  /* Background image with transparency overlay */
+  body {
+    margin:0;
+    background: 
+      linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)), 
+      url("background.png") no-repeat center center fixed;
+    background-size: cover;
+    color:#111;
+  }
+
+  .container{max-width:900px;margin:0 auto;padding:18px}
+  .list{margin-top:18px;display:grid;grid-template-columns:1fr;gap:12px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;background:#fbfbff;box-shadow:0 8px 18px rgba(0,0,0,0.04)}
+  .small{color:var(--muted)}
+  .btn{background:var(--accent);color:white;border:0;padding:8px 10px;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="container">
+  <header style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <h2>SELFIE RESTAURANT — Drinks</h2>
+      <div class="small">Cold & hot beverages</div>
+    </div>
+    <nav><a href="index.html">Home</a></nav>
+  </header>
+
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+const WHATSAPP_NUMBER = '+919413935958'; // change this
+const menuItems = [
+  {id:'dr1',name:'Coke (330ml)',price:40},
+  {id:'dr2',name:'Fresh Lime Soda',price:60},
+  {id:'dr3',name:'Masala Chai',price:30},
+  {id:'dr4',name:'Filter Coffee',price:45}
+];
+const CART_KEY='selfie_cart_v1';
+function getCart(){ try{return JSON.parse(localStorage.getItem(CART_KEY))||[];}catch(e){return[];} }
+function saveCart(c){ localStorage.setItem(CART_KEY,JSON.stringify(c)); renderCount(); }
+function renderCount(){ const c=getCart(); const total=c.reduce((s,i)=>s+i.qty,0); /* not displayed here */ }
+
+function render(){
+  const list=document.getElementById('list'); list.innerHTML='';
+  menuItems.forEach(it=>{
+    const row=document.createElement('div'); row.className='row';
+    row.innerHTML = `<div><div style="font-weight:700">${it.name}</div><div class="small">₹${it.price}</div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="number" min="1" value="1" style="width:68px;padding:6px;border-radius:8px;border:1px solid #eee" id="q-${it.id}">
+        <button class="btn add" data-id="${it.id}">Add</button>
+      </div>`;
+    list.appendChild(row);
+    row.querySelector('.add').addEventListener('click',(e)=>{
+      const qty = parseInt(document.getElementById('q-'+it.id).value)||1;
+      const c=getCart(); const ex=c.find(x=>x.id===it.id);
+      if(ex) ex.qty += qty; else c.push({id:it.id,name:it.name,price:it.price,qty:qty});
+      saveCart(c); e.target.innerText='Added ✓'; setTimeout(()=> e.target.innerText='Add',700);
+    });
+  });
+}
+
+render();
+</script>
+</body>
+</html>

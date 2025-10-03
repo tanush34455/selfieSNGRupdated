@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SELFIE RESTAURANT — Home</title>
+<style>
+  :root{
+    --accent:#ff6b6b;
+    --dark:#0f1724;
+    --muted:#6b7280;
+    --glass:rgba(255,255,255,0.06)
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif}
+
+  /* Background image with transparency overlay */
+  body {
+    margin:0;
+    background: 
+      linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)), 
+      url("background.png") no-repeat center center fixed;
+    background-size: cover;
+    color:var(--dark);
+  }
+
+  .container{max-width:1100px;margin:0 auto;padding:20px}
+  header.site-header{background:transparent;padding:18px 0;position:sticky;top:0;z-index:30}
+  .header-inner{display:flex;align-items:center;justify-content:space-between}
+  .logo{font-weight:700;letter-spacing:1px}
+  .logo span{color:var(--accent)}
+  .nav a{margin-left:18px;text-decoration:none;color:var(--muted)}
+  .nav a.active{color:var(--dark);font-weight:600}
+  .cart-btn{background:var(--accent);color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+  .hero{padding:40px 0}
+  .hero-inner{display:flex;gap:30px;align-items:center}
+  .hero h2{font-size:28px;margin:0}
+  .hero p{color:var(--muted);margin:10px 0 18px}
+  .btn{display:inline-block;background:var(--dark);color:white;padding:10px 16px;border-radius:10px;text-decoration:none}
+  .hero-img{flex:1;height:220px;border-radius:16px;background:
+    linear-gradient(135deg,var(--accent),#ffd6d6);box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+  .features{display:flex;gap:18px;margin-top:26px}
+  .feature{flex:1;background:white;padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(12,12,12,0.04)}
+  footer.footer{margin-top:40px;padding:18px 0;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  @media(max-width:760px){.hero-inner{flex-direction:column}.nav{display:none}.features{flex-direction:column}}
+  .floating-cart{position:fixed;right:18px;bottom:18px;background:var(--accent);color:#fff;padding:10px 14px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,0.15);cursor:pointer;display:flex;gap:10px;align-items:center;z-index:60}
+  .floating-cart .count{background:rgba(255,255,255,0.18);padding:6px 10px;border-radius:999px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <div>
+      <h1 class="logo">SELFIE <span>RESTAURANT</span></h1>
+      <div style="font-size:13px;color:var(--muted)">Best selfie-worthy food in town</div>
+    </div>
+    <nav class="nav">
+      <a href="index.html" class="active">Home</a>
+      <a href="starters.html">Starters</a>
+      <a href="maincourse.html">Main Course</a>
+      <a href="desserts.html">Desserts</a>
+      <a href="drinks.html">Drinks</a>
+    </nav>
+    <button id="header-cart-btn" class="cart-btn">Cart <span id="header-count">0</span></button>
+  </div>
+</header>
+
+<main class="container hero">
+  <div class="hero-inner">
+    <div style="max-width:520px">
+      <h2>SELFIE RESTAURANT — Tasty food, picture perfect.</h2>
+      <p>Modern responsive menu. Add items to cart, set quantity and checkout directly on WhatsApp. No backend required.</p>
+      <a class="btn" href="starters.html">Explore Menu</a>
+    </div>
+    <div class="hero-img"></div>
+  </div>
+
+  <section class="features" style="margin-top:28px">
+    <div class="feature">
+      <h3>Mobile friendly</h3>
+      <p>Looks great on phones — easy ordering for walk-ins and delivery.</p>
+    </div>
+    <div class="feature">
+      <h3>WhatsApp Checkout</h3>
+      <p>Orders open in WhatsApp with full details for your staff to confirm.</p>
+    </div>
+    <div class="feature">
+      <h3>Easy to edit</h3>
+      <p>Change menus or prices by editing the HTML file — simple & fast.</p>
+    </div>
+  </section>
+</main>
+
+<div class="floating-cart" id="floating-cart" title="Open Cart">
+  <div style="font-weight:700">Cart</div>
+  <div class="count" id="float-count">0</div>
+</div>
+
+<footer class="footer container">
+  <div>
+    <strong>SELFIE RESTAURANT</strong>
+    <div style="font-size:13px">GST extra • Contact: +91 9413935958(edit files to set)</div>
+  </div>
+  <div>Made with ❤️</div>
+</footer>
+
+<script>
+const CART_KEY = 'selfie_cart_v1';
+function getCart(){ try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch(e){ return []; } }
+function saveCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); updateCounts(); }
+function addItem(item){ const c=getCart(); const found=c.find(x=>x.id===item.id); if(found){ found.qty+=item.qty } else { c.push(item) } saveCart(c); }
+function updateCounts(){ const c=getCart(); const totalQty = c.reduce((s,i)=>s+i.qty,0); document.getElementById('float-count').innerText=totalQty; document.getElementById('header-count').innerText=totalQty; }
+document.getElementById('floating-cart').addEventListener('click', ()=> location.href='starters.html#cart');
+document.getElementById('header-cart-btn').addEventListener('click', ()=> location.href='starters.html#cart');
+updateCounts();
+</script>
+</body>
+</html>

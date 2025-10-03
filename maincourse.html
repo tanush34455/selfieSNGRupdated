@@ -1,0 +1,180 @@
+<!-- FILE: maincourse.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SELFIE RESTAURANT — Main Course</title>
+<style>
+  :root{--accent:#ff6b6b;--dark:#0f1724;--muted:#6b7280}
+  *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif}
+
+  /* Background with transparent overlay */
+  body{
+    margin:0;
+    background:
+      linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)),
+      url("background.png") no-repeat center center fixed;
+    background-size:cover;
+    color:var(--dark);
+    overflow-x:hidden;
+  }
+
+  .container{max-width:1100px;margin:0 auto;padding:18px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:18px}
+  .card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 10px 25px rgba(10,10,10,0.06);display:flex;flex-direction:column}
+  .title{font-weight:700}
+  .desc{color:var(--muted);font-size:13px}
+  .price{color:var(--accent);font-weight:700}
+  .controls{margin-top:auto;display:flex;gap:8px;align-items:center}
+  .qty{display:flex;border-radius:8px;border:1px solid #eee;overflow:hidden}
+  .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+  .add{background:var(--accent);color:white}
+  .cart-fab{position:fixed;right:18px;bottom:18px;background:var(--accent);color:white;padding:12px;border-radius:999px;box-shadow:0 14px 40px rgba(0,0,0,0.14)}
+  .cart-panel{position:fixed;left:18px;bottom:18px;background:white;padding:12px;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,0.12);display:none;max-width:360px}
+  .cart-row{display:flex;justify-content:space-between;margin:6px 0}
+
+  /* Floating emoji animation */
+  .emoji {
+    position:fixed;
+    font-size:28px;
+    animation: floatUp 12s linear infinite;
+    opacity:0.8;
+    pointer-events:none;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(1); opacity:0; }
+    10% { opacity:1; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity:0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h2>SELFIE <span style="color:var(--accent)">RESTAURANT</span> — Main Course</h2>
+      <div style="color:var(--muted)">Tasty mains</div>
+    </div>
+    <nav>
+      <a href="index.html" style="margin-right:12px">Home</a>
+      <a href="starters.html" style="margin-right:12px">Starters</a>
+      <a href="desserts.html">Desserts</a>
+    </nav>
+  </header>
+
+  <section>
+    <div class="grid" id="menu-grid"></div>
+  </section>
+</div>
+
+<button class="cart-fab" id="toggle-cart">Cart (<span id="count">0</span>)</button>
+
+<div class="cart-panel" id="cart-panel">
+  <h3>Cart</h3>
+  <div id="cart-list"></div>
+  <div class="cart-row" style="border-top:1px solid #eee;padding-top:8px">
+    <div>Total</div><div id="total-price">₹0</div>
+  </div>
+  <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+    <button id="clear" style="padding:8px;border-radius:8px;border:0;background:#f3f4f6">Clear</button>
+    <button id="checkout" style="background:var(--accent);color:#fff;padding:8px;border-radius:8px;border:0">Checkout on WhatsApp</button>
+  </div>
+</div>
+
+<script>
+/* --------- Menu (edit items here) --------- */
+const WHATSAPP_NUMBER = '+919413935958'; // change this
+const menuItems = [
+  {id:'m1',name:'Butter Chicken',price:260,desc:'Rich tomato & butter gravy.'},
+  {id:'m2',name:'Paneer Butter Masala',price:220,desc:'Creamy paneer curry.'},
+  {id:'m3',name:'Veg Biryani',price:180,desc:'Long-grain rice cooked with spices.'},
+  {id:'m4',name:'Chicken Biryani',price:260,desc:'Aromatic layered biryani.'},
+  {id:'m5',name:'Mixed Veg Curry',price:160,desc:'Seasonal vegetables.'}
+];
+/* ------------------------------------------ */
+
+const CART_KEY='selfie_cart_v1';
+function getCart(){ try{return JSON.parse(localStorage.getItem(CART_KEY))||[];}catch(e){return[];} }
+function saveCart(c){ localStorage.setItem(CART_KEY,JSON.stringify(c)); renderCount(); }
+function renderMenu(){
+  const g=document.getElementById('menu-grid'); g.innerHTML='';
+  menuItems.forEach(it=>{
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML = `<div><div class="title">${it.name}</div><div class="desc">${it.desc}</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div class="price">₹${it.price}</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="qty" data-id="${it.id}">
+            <button class="minus">−</button><div class="val">1</div><button class="plus">+</button>
+          </div>
+          <button class="btn add add-btn" data-id="${it.id}">Add</button>
+        </div>
+      </div>`;
+    g.appendChild(card);
+    const qbox=card.querySelector('.qty');
+    qbox.querySelector('.minus').addEventListener('click', ()=>{
+      let v = parseInt(qbox.querySelector('.val').innerText);
+      if(v>1) qbox.querySelector('.val').innerText = v-1;
+    });
+    qbox.querySelector('.plus').addEventListener('click', ()=>{
+      let v = parseInt(qbox.querySelector('.val').innerText);
+      qbox.querySelector('.val').innerText = v+1;
+    });
+    card.querySelector('.add-btn').addEventListener('click', (e)=>{
+      const q = parseInt(qbox.querySelector('.val').innerText);
+      const c=getCart(); const ex=c.find(x=>x.id===it.id);
+      if(ex) ex.qty += q; else c.push({id:it.id,name:it.name,price:it.price,qty:q});
+      saveCart(c);
+      e.target.innerText='Added ✓'; setTimeout(()=> e.target.innerText='Add',700);
+    });
+  });
+}
+
+function renderCount(){ const c=getCart(); const total=c.reduce((s,i)=>s+i.qty,0); document.getElementById('count').innerText=total; }
+function renderCart(){
+  const list=document.getElementById('cart-list'); list.innerHTML='';
+  const c=getCart(); if(!c.length){ list.innerHTML='<div style="color:#6b7280">Cart empty</div>'; document.getElementById('total-price').innerText='₹0'; return; }
+  let total=0;
+  c.forEach(r=>{
+    const row = document.createElement('div'); row.className='cart-row';
+    row.innerHTML = `<div>${r.qty}× ${r.name}</div><div>₹${r.price*r.qty}</div>`;
+    list.appendChild(row);
+    total += r.price*r.qty;
+  });
+  document.getElementById('total-price').innerText = '₹'+total;
+}
+
+/* UI events */
+document.getElementById('toggle-cart').addEventListener('click', ()=>{
+  const p = document.getElementById('cart-panel'); p.style.display = p.style.display==='block'?'none':'block'; renderCart();
+});
+document.getElementById('clear').addEventListener('click', ()=>{ localStorage.removeItem(CART_KEY); renderCount(); renderCart(); });
+document.getElementById('checkout').addEventListener('click', ()=>{
+  const c=getCart(); if(!c.length){ alert('Cart is empty'); return; }
+  let text = `Order from SELFIE RESTAURANT:%0A`; let total=0;
+  c.forEach(r=>{ text += `${r.qty}x ${r.name} - ₹${r.price*r.qty}%0A`; total+=r.price*r.qty; });
+  text += `Total (without GST): ₹${total}%0AName: ______%0AContact: ______%0ADelivery/Pickup: ______`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g,'')}?text=`+text, '_blank');
+});
+
+renderMenu();
+renderCount();
+
+/* Floating emojis generator */
+const emojis = ["🍔","🍕","🍩","🍦","🍰","🥤"];
+function createEmoji(){
+  const e = document.createElement("div");
+  e.className="emoji";
+  e.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+  e.style.left = Math.random()*100 + "vw";
+  e.style.animationDuration = (8 + Math.random()*6) + "s"; // 8–14s
+  e.style.fontSize = (20 + Math.random()*20) + "px";
+  document.body.appendChild(e);
+  setTimeout(()=>{ e.remove(); }, 15000); // cleanup
+}
+setInterval(createEmoji, 2000);
+</script>
+</body>
+</html>

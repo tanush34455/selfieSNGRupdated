@@ -1,0 +1,127 @@
+<!-- FILE: desserts.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SELFIE RESTAURANT — Desserts</title>
+<style>
+  :root{--accent:#ff6b6b;--dark:#0f1724;--muted:#6b7280}
+  *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif}
+
+  /* Background with transparent overlay */
+  body{
+    margin:0;
+    background:
+      linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)),
+      url("background.png") no-repeat center center fixed;
+    background-size:cover;
+    color:var(--dark);
+    overflow-x:hidden;
+  }
+
+  .container{max-width:1000px;margin:0 auto;padding:18px}
+  header{display:flex;justify-content:space-between;align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:18px}
+  .card{background:#fff;padding:12px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.06)}
+  .title{font-weight:700}
+  .price{color:var(--accent);font-weight:700}
+  .small{color:var(--muted);font-size:13px}
+  .add{background:var(--accent);color:#fff;border:0;padding:8px;border-radius:8px;cursor:pointer}
+
+  /* Floating emoji animation */
+  .emoji {
+    position:fixed;
+    font-size:28px;
+    animation: floatUp 12s linear infinite;
+    opacity:0.8;
+    pointer-events:none;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(1); opacity:0; }
+    10% { opacity:1; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity:0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h2>SELFIE RESTAURANT — Desserts</h2>
+      <div class="small">Sweet endings</div>
+    </div>
+    <nav><a href="index.html">Home</a> &nbsp; <a href="maincourse.html">Main Course</a></nav>
+  </header>
+
+  <div class="grid" id="menu-grid"></div>
+</div>
+
+<div style="position:fixed;right:18px;bottom:18px">
+  <a href="starters.html" class="add" style="padding:10px 14px;border-radius:12px;color:#fff;text-decoration:none">Open Menu</a>
+</div>
+
+<script>
+const WHATSAPP_NUMBER = '+919413935958'; // change this
+const menuItems = [
+  {id:'d1',name:'Chocolate Brownie',price:110,desc:'Warm fudge brownie'},
+  {id:'d2',name:'Gulab Jamun (2 pcs)',price:60,desc:'Classic syrup dessert'},
+  {id:'d3',name:'Vanilla Ice Cream',price:80,desc:'Scoop of creamy vanilla'},
+  {id:'d4',name:'Rasmalai (2 pcs)',price:95,desc:'Soft paneer dumplings'}
+];
+
+const CART_KEY='selfie_cart_v1';
+function getCart(){ try{return JSON.parse(localStorage.getItem(CART_KEY))||[];}catch(e){return[];} }
+function saveCart(c){ localStorage.setItem(CART_KEY,JSON.stringify(c)); renderCount(); }
+function renderCount(){ const c=getCart(); const total=c.reduce((s,i)=>s+i.qty,0); }
+
+function renderMenu(){
+  const g=document.getElementById('menu-grid'); g.innerHTML='';
+  menuItems.forEach(it=>{
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML = `<div style="display:flex;justify-content:space-between">
+        <div>
+          <div class="title">${it.name}</div>
+          <div class="small">${it.desc}</div>
+        </div>
+        <div class="price">₹${it.price}</div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <div style="display:flex;align-items:center;border:1px solid #eee;border-radius:8px;overflow:hidden">
+          <button class="minus" style="padding:8px;border:0;background:transparent;cursor:pointer">−</button>
+          <div class="val" style="padding:8px 12px">1</div>
+          <button class="plus" style="padding:8px;border:0;background:transparent;cursor:pointer">+</button>
+        </div>
+        <button class="add" data-id="${it.id}">Add to Cart</button>
+      </div>`;
+    g.appendChild(card);
+    const minus = card.querySelector('.minus'), plus = card.querySelector('.plus'), val=card.querySelector('.val');
+    minus.addEventListener('click', ()=>{ let v=parseInt(val.innerText); if(v>1) val.innerText=v-1; });
+    plus.addEventListener('click', ()=>{ let v=parseInt(val.innerText); val.innerText=v+1; });
+    card.querySelector('.add').addEventListener('click', (e)=>{
+      const q = parseInt(val.innerText);
+      const c=getCart(); const ex=c.find(x=>x.id===it.id);
+      if(ex) ex.qty += q; else c.push({id:it.id,name:it.name,price:it.price,qty:q});
+      saveCart(c);
+      e.target.innerText='Added ✓'; setTimeout(()=> e.target.innerText='Add to Cart',700);
+    });
+  });
+}
+renderMenu();
+
+/* Floating emojis generator */
+const emojis = ["🍔","🍕","🍩","🍦","🍰","🥤"];
+function createEmoji(){
+  const e = document.createElement("div");
+  e.className="emoji";
+  e.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+  e.style.left = Math.random()*100 + "vw";
+  e.style.animationDuration = (8 + Math.random()*6) + "s"; // 8–14s
+  e.style.fontSize = (20 + Math.random()*20) + "px";
+  document.body.appendChild(e);
+  setTimeout(()=>{ e.remove(); }, 15000); // cleanup
+}
+setInterval(createEmoji, 2000);
+</script>
+</body>
+</html>

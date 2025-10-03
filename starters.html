@@ -1,0 +1,211 @@
+<!-- FILE: starters.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SELFIE RESTAURANT — Starters</title>
+<style>
+  :root{--accent:#ff6b6b;--dark:#0f1724;--muted:#6b7280}
+  *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif}
+
+  /* Background with transparent overlay */
+  body{
+    margin:0;
+    background:
+      linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)),
+      url("background.png") no-repeat center center fixed;
+    background-size:cover;
+    color:var(--dark);
+    overflow-x:hidden;
+  }
+
+  .container{max-width:1100px;margin:0 auto;padding:18px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+  .logo{font-weight:700}
+  nav a{margin-left:12px;color:var(--muted);text-decoration:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:18px}
+  .card{background:white;border-radius:12px;padding:14px;box-shadow:0 8px 20px rgba(12,12,12,0.06);display:flex;flex-direction:column;gap:8px;min-height:140px}
+  .card .title{font-weight:700}
+  .price{font-weight:700;color:var(--accent)}
+  .controls{margin-top:auto;display:flex;gap:8px;align-items:center}
+  .btn{padding:8px 10px;border-radius:8px;border:none;cursor:pointer}
+  .add{background:var(--accent);color:white}
+  .qty{display:flex;align-items:center;border-radius:8px;border:1px solid #eee;overflow:hidden}
+  .qty button{padding:6px 8px;border:0;background:transparent;cursor:pointer}
+  .qty .val{padding:6px 10px;min-width:26px;text-align:center}
+  .cart-modal{position:fixed;right:18px;bottom:18px;background:white;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,0.12);max-width:380px;width:92%;display:none;z-index:120;padding:12px}
+  .cart-row{display:flex;justify-content:space-between;margin:8px 0}
+  .cart-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+  .checkout{background:var(--accent);color:white;padding:10px;border-radius:8px;border:0;cursor:pointer}
+  .small{color:var(--muted);font-size:13px}
+  @media(max-width:600px){.grid{grid-template-columns:repeat(1,1fr)}}
+
+  /* Floating emoji animation */
+  .emoji {
+    position:fixed;
+    font-size:28px;
+    animation: floatUp 12s linear infinite;
+    opacity:0.8;
+    pointer-events:none;
+    z-index:50;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(1); opacity:0; }
+    10% { opacity:1; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity:0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 class="logo">SELFIE <span style="color:var(--accent)">RESTAURANT</span></h1>
+      <div class="small">Starters • Add to Cart • WhatsApp Checkout</div>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="maincourse.html">Main Course</a>
+      <a href="desserts.html">Desserts</a>
+      <a href="drinks.html">Drinks</a>
+    </nav>
+  </header>
+
+  <section>
+    <h2 style="margin-top:12px">Starters</h2>
+    <div class="grid" id="menu-grid"></div>
+  </section>
+</div>
+
+<!-- Floating cart button -->
+<div style="position:fixed;right:18px;bottom:18px;z-index:90">
+  <button id="open-cart" class="btn add" style="padding:10px 14px;border-radius:12px">
+    Cart (<span id="cart-count">0</span>)
+  </button>
+</div>
+
+<!-- Cart modal -->
+<div class="cart-modal" id="cart-modal" aria-hidden="true">
+  <h3>Cart</h3>
+  <div id="cart-contents"></div>
+  <div class="cart-row" style="border-top:1px solid #eee;padding-top:8px">
+    <div class="small">Total (without GST)</div>
+    <div id="cart-total" style="font-weight:700">₹0</div>
+  </div>
+  <div class="cart-actions">
+    <button id="clear-cart" class="btn" style="background:#f3f4f6">Clear</button>
+    <button id="checkout-btn" class="checkout">Checkout on WhatsApp</button>
+  </div>
+</div>
+
+<script>
+const WHATSAPP_NUMBER = '+919413935958'; 
+const menuItems = [
+  {id:'s1',name:'Paneer Tikka',price:160,desc:'Spicy paneer cubes, grilled.'},
+  {id:'s2',name:'Crispy Veg Spring Roll',price:120,desc:'Served with sweet chili sauce.'},
+  {id:'s3',name:'Garlic Bread',price:80,desc:'Toasted with garlic butter.'},
+  {id:'s4',name:'Chilly Paneer',price:150,desc:'Indo-Chinese favourite.'},
+  {id:'s5',name:'Hara Bhara Kebab',price:110,desc:'Healthy & tasty.'}
+];
+
+const CART_KEY = 'selfie_cart_v1';
+function getCart(){ try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch(e){ return []; } }
+function saveCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); renderCartCount(); }
+function addToCart(id,qty=1){
+  const item = menuItems.find(m=>m.id===id);
+  if(!item) return;
+  const c = getCart();
+  const ex = c.find(x=>x.id===id);
+  if(ex) ex.qty += qty; else c.push({id:id,name:item.name,price:item.price,qty:qty});
+  saveCart(c);
+}
+function renderCartCount(){ const c=getCart(); const total=c.reduce((s,i)=>s+i.qty,0); document.getElementById('cart-count').innerText=total; }
+function renderMenu(){
+  const g=document.getElementById('menu-grid'); g.innerHTML='';
+  menuItems.forEach(it=>{
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML = `<div style="display:flex;justify-content:space-between"><div>
+      <div class="title">${it.name}</div>
+      <div class="small">${it.desc}</div>
+    </div>
+    <div class="price">₹${it.price}</div></div>
+    <div class="controls">
+      <div class="qty" data-id="${it.id}">
+        <button class="minus">−</button>
+        <div class="val">1</div>
+        <button class="plus">+</button>
+      </div>
+      <button class="btn add add-btn" data-id="${it.id}">Add</button>
+    </div>`;
+    g.appendChild(card);
+    const qbox = card.querySelector('.qty');
+    qbox.querySelector('.minus').addEventListener('click', ()=>{
+      let v = parseInt(qbox.querySelector('.val').innerText);
+      if(v>1) qbox.querySelector('.val').innerText = v-1;
+    });
+    qbox.querySelector('.plus').addEventListener('click', ()=>{
+      let v = parseInt(qbox.querySelector('.val').innerText);
+      qbox.querySelector('.val').innerText = v+1;
+    });
+    card.querySelector('.add-btn').addEventListener('click', (e)=>{
+      const q = parseInt(qbox.querySelector('.val').innerText);
+      addToCart(it.id,q);
+      e.target.innerText='Added ✓';
+      setTimeout(()=> e.target.innerText='Add',800);
+    });
+  });
+}
+
+function renderCartModal(){
+  const container=document.getElementById('cart-contents'); container.innerHTML='';
+  const c=getCart();
+  if(!c.length){ container.innerHTML='<div class="small">Cart is empty</div>'; document.getElementById('cart-total').innerText='₹0'; return; }
+  let total=0;
+  c.forEach(row=>{
+    const div=document.createElement('div'); div.className='cart-row';
+    div.innerHTML = `<div>${row.qty} × ${row.name}</div><div>₹${row.price*row.qty}</div>`;
+    container.appendChild(div);
+    total += row.price*row.qty;
+  });
+  document.getElementById('cart-total').innerText = '₹' + total;
+}
+
+document.getElementById('open-cart').addEventListener('click', ()=>{
+  const mdl=document.getElementById('cart-modal');
+  mdl.style.display = (mdl.style.display==='block') ? 'none' : 'block';
+  renderCartModal();
+});
+document.getElementById('clear-cart').addEventListener('click', ()=>{
+  localStorage.removeItem(CART_KEY); renderCartCount(); renderCartModal();
+});
+document.getElementById('checkout-btn').addEventListener('click', ()=>{
+  const c=getCart(); if(!c.length){ alert('Cart is empty'); return; }
+  let text = `Order from SELFIE RESTAURANT:%0A`;
+  let total = 0;
+  c.forEach(r=>{ text += `${r.qty}x ${r.name} - ₹${r.price*r.qty}%0A`; total += r.price*r.qty; });
+  text += `Total (without GST): ₹${total}%0A`;
+  text += `Pickup/Delivery: ______%0AName: ______%0AContact: ______`;
+  const url = `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g,'')}?text=` + text;
+  window.open(url, '_blank');
+});
+
+renderMenu();
+renderCartCount();
+
+/* Floating emojis generator */
+const emojis = ["🍔","🍕","🍩","🍦","🍰","🥤"];
+function createEmoji(){
+  const e = document.createElement("div");
+  e.className="emoji";
+  e.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+  e.style.left = Math.random()*100 + "vw";
+  e.style.animationDuration = (8 + Math.random()*6) + "s"; 
+  e.style.fontSize = (20 + Math.random()*20) + "px";
+  document.body.appendChild(e);
+  setTimeout(()=>{ e.remove(); }, 15000);
+}
+setInterval(createEmoji, 2000);
+</script>
+</body>
+</html>
